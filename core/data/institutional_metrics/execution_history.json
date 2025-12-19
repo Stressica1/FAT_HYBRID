@@ -1,0 +1,52 @@
+[
+  {
+    "timestamp": 1764388519.4246805,
+    "symbol": "BTCUSDT",
+    "entry_price": 43575.30071961504,
+    "exit_price": 43545.97889203781,
+    "side": "LONG",
+    "size": 0.013466542021764207,
+    "pnl_pct": -0.0006729001772334669,
+    "exit_reason": "paper_trading_simulation"
+  },
+  {
+    "timestamp": 1764388519.5254605,
+    "symbol": "BTCUSDT",
+    "entry_price": 42378.328677385,
+    "exit_price": 43534.41312877594,
+    "side": "SHORT",
+    "size": 0.013623298012952796,
+    "pnl_pct": -0.027280086012638788,
+    "exit_reason": "paper_trading_simulation"
+  },
+  {
+    "timestamp": 1764388519.6330836,
+    "symbol": "BTCUSDT",
+    "entry_price": 43654.423009787126,
+    "exit_price": 42962.688989603994,
+    "side": "SHORT",
+    "size": 0.012248802757789307,
+    "pnl_pct": 0.015845680059224432,
+    "exit_reason": "paper_trading_simulation"
+  },
+  {
+    "timestamp": 1764388519.743053,
+    "symbol": "BTCUSDT",
+    "entry_price": 42715.9107634575,
+    "exit_price": 42665.24058386098,
+    "side": "LONG",
+    "size": 0.013040473316298278,
+    "pnl_pct": -0.001186213256159043,
+    "exit_reason": "paper_trading_simulation"
+  },
+  {
+    "timestamp": 1764388519.8533182,
+    "symbol": "BTCUSDT",
+    "entry_price": 41505.02056674042,
+    "exit_price": 42709.62125960275,
+    "side": "LONG",
+    "size": 0.012974463701045783,
+    "pnl_pct": 0.02902301158784674,
+    "exit_reason": "paper_trading_simulation"
+  }
+]

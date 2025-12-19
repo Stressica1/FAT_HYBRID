@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""
+Order Management Module v2
+==========================
+Handles all order-related operations for Bitget trading.
+Uses composition with shared base client.
+"""
+
+print("DEBUG: order_manager.py - File start")
+import sys
+
+sys.stdout.flush()
+
+import asyncio
+import logging
+from typing import Dict, Any, List, Optional, Union
+from decimal import Decimal
+from datetime import datetime
+
+# Import TP/SL/TSL manager
+# Temporarily disabled to debug hanging
+# from src.ultra.strategies.tp_sl_tsl_module import TPSLTslManager, TPSLLevels, ExitSignal
+
+logger = logging.getLogger(__name__)
+
+print("DEBUG: order_manager.py module loaded")
+import sys
+
+sys.stdout.flush()
+
+
+class OrderManager:
+    """Manages order placement, cancellation, and tracking."""
+
+    def __init__(self, base_client, config: Dict = None):
+        """Initialize with shared base client."""
+        self.client = base_client
+        self.API_VERSION = "v2"
+        self.config = config or {}
+
+        # TP/SL/TSL manager disabled for debugging
+        self.tp_sl_manager = None
+
+    async def place_order(
+        self,
+        symbol: str,
+        side: str,
+        size: Union[str, Decimal],
+        price: Optional[Union[str, Decimal]] = None,
+        order_type: str = "limit",
+        product_type: str = "USDT-FUTURES",
+        margin_mode: str = "crossed",
+        margin_coin: str = "USDT",
+        force: str = "gtc",
+        trade_side: Optional[str] = None,
+        reduce_only: Union[bool, str] = False,
+        client_order_id: Optional[str] = None,
+        preset_stop_loss_price: Optional[Union[str, Decimal]] = None,
+        preset_take_profit_price: Optional[Union[str, Decimal]] = None,
+    ) -> Dict[str, Any]:
+        """Place a new order using V2 API with hedge mode support."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/place-order"
+
+        # V2 API uses symbol WITHOUT suffix
+        if symbol.endswith("_UMCBL"):
+            symbol = symbol.replace("_UMCBL", "")
+
+        # V2 API body for hedge mode (bilateral positions)
+        body = {
+            "symbol": symbol,
+            "productType": product_type,
+            "marginMode": margin_mode,
+            "marginCoin": margin_coin,
+            "side": side,
+            "tradeSide": (
+                trade_side if trade_side else "open"
+            ),  # REQUIRED for hedge mode
+            "orderType": order_type,
+            "size": str(size),
+        }
+
+        if price:
+            body["price"] = str(price)
+
+        # force (timeInForce) for limit orders
+        if order_type == "limit":
+            body["force"] = "GTC"
+
+        if client_order_id:
+            body["clientOid"] = client_order_id
+
+        # Add preset TP/SL if provided
+        if preset_stop_loss_price:
+            body["presetStopLossPrice"] = str(preset_stop_loss_price)
+        if preset_take_profit_price:
+            body["presetTakeProfitPrice"] = str(preset_take_profit_price)
+
+        response = await self.client._make_request("POST", endpoint, json_data=body)
+
+        if response.get("code") == "0":
+            order_data = response.get("data", {})
+            order_id = order_data.get("orderId")
+            logger.info(f"✅ Order placed successfully: {order_id}")
+
+            # TP/SL/TSL tracking disabled for debugging
+
+            return order_data
+        else:
+            logger.error(f"❌ Order failed: {response.get('msg')}")
+            raise Exception(f"Order placement failed: {response.get('msg')}")
+
+    async def place_order_with_tp_sl(
+        self,
+        symbol: str,
+        side: str,
+        size: Union[str, Decimal],
+        price: Union[str, Decimal],
+        confidence_score: float = 0.5,
+        volatility_score: float = 0.5,
+        leverage: float = 1.0,
+        **kwargs,
+    ) -> Dict[str, Any]:
+        """
+        Place order with automatic TP/SL calculation based on market conditions.
+
+        Args:
+            symbol: Trading symbol
+            side: Order side (BUY/SELL)
+            size: Position size
+            price: Entry price
+            confidence_score: Signal confidence (0-1)
+            volatility_score: Market volatility (0-1)
+            leverage: Leverage multiplier
+            **kwargs: Additional order parameters
+
+        Returns:
+            Order response with TP/SL levels applied
+        """
+        # Calculate optimal TP/SL levels
+        tp_sl_levels = self.tp_sl_manager.calculate_tp_sl_levels(
+            symbol=symbol,
+            direction=side.lower(),
+            entry_price=float(price),
+            confidence_score=confidence_score,
+            volatility_score=volatility_score,
+            leverage=leverage,
+        )
+
+        logger.info(
+            f"📊 TP/SL calculated for {symbol}: "
+            f"SL={tp_sl_levels.stop_loss:.4f}, "
+            f"TP1={tp_sl_levels.take_profit_1:.4f}, "
+            f"TP2={tp_sl_levels.take_profit_2:.4f}, "
+            f"TP3={tp_sl_levels.take_profit_3:.4f}"
+        )
+
+        # Place order with preset TP/SL
+        return await self.place_order(
+            symbol=symbol,
+            side=side,
+            size=size,
+            price=price,
+            preset_stop_loss_price=str(tp_sl_levels.stop_loss),
+            preset_take_profit_price=str(tp_sl_levels.take_profit_1),
+            **kwargs,
+        )
+
+    async def check_exit_signals(self, symbol: str, current_price: float) -> List[Any]:
+        """
+        Check if any positions should be exited based on TP/SL/TSL rules.
+
+        Args:
+            symbol: Trading symbol
+            current_price: Current market price
+
+        Returns:
+            List of exit signals for the symbol
+        """
+        # TP/SL manager disabled for debugging
+        return []
+
+    async def cancel_order(
+        self,
+        order_id: str,
+        symbol: Optional[str] = None,
+        product_type: str = "USDT-FUTURES",
+    ) -> Dict[str, Any]:
+        """Cancel a specific order."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/cancel-order"
+
+        body = {"orderId": order_id, "productType": product_type}
+
+        if symbol:
+            body["symbol"] = symbol
+
+        response = await self.client._make_request("POST", endpoint, json_data=body)
+        data = response.get("data", {})
+
+        # Validate cancellation was successful
+        if not data or "orderId" not in data:
+            error_msg = response.get("msg", "Unknown error")
+            raise Exception(f"Order cancellation failed for {order_id}: {error_msg}")
+
+        return data
+
+    async def cancel_all_orders(
+        self, symbol: Optional[str] = None, product_type: str = "USDT-FUTURES"
+    ) -> List[Dict[str, Any]]:
+        """Cancel all orders for a symbol or all symbols."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/cancel-all-orders"
+
+        body = {"productType": product_type}
+        if symbol:
+            body["symbol"] = symbol
+
+        response = await self.client._make_request("POST", endpoint, json_data=body)
+        data = response.get("data", [])
+
+        # Ensure we return a list even on failure
+        if not isinstance(data, list):
+            error_msg = response.get("msg", "Unknown error")
+            raise Exception(f"Cancel all orders failed: {error_msg}")
+
+        return data
+
+    async def get_order_detail(
+        self,
+        order_id: str,
+        symbol: Optional[str] = None,
+        product_type: str = "USDT-FUTURES",
+    ) -> Dict[str, Any]:
+        """Get details of a specific order."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/detail"
+
+        params = {"orderId": order_id, "productType": product_type}
+
+        if symbol:
+            params["symbol"] = symbol
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_pending_orders(
+        self, symbol: Optional[str] = None, product_type: str = "USDT-FUTURES"
+    ) -> List[Dict[str, Any]]:
+        """Get all pending orders."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/orders-pending"
+
+        params = {"productType": product_type}
+        if symbol:
+            params["symbol"] = symbol
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        # The actual order list is nested under "entrustedList" key
+        data = response.get("data", {})
+        if isinstance(data, dict):
+            return data.get("entrustedList", [])
+        return data  # Fallback for direct list
+
+    async def get_order_history(
+        self,
+        symbol: Optional[str] = None,
+        product_type: str = "USDT-FUTURES",
+        start_time: Optional[int] = None,
+        end_time: Optional[int] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Get order history."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/history"
+
+        params = {"productType": product_type, "limit": limit}
+
+        if symbol:
+            params["symbol"] = symbol
+        if start_time:
+            params["startTime"] = start_time
+        if end_time:
+            params["endTime"] = end_time
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        # Handle nested response structure
+        data = response.get("data", {})
+        if isinstance(data, dict):
+            return data.get("entrustedList", [])
+        return data
+
+    async def get_fills(
+        self,
+        symbol: Optional[str] = None,
+        product_type: str = "USDT-FUTURES",
+        start_time: Optional[int] = None,
+        end_time: Optional[int] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Get filled order details."""
+        endpoint = f"/api/{self.API_VERSION}/mix/order/fills"
+
+        params = {"productType": product_type, "limit": limit}
+
+        if symbol:
+            params["symbol"] = symbol
+        if start_time:
+            params["startTime"] = start_time
+        if end_time:
+            params["endTime"] = end_time
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        # Handle nested response structure
+        data = response.get("data", {})
+        if isinstance(data, dict):
+            return data.get("entrustedList", [])
+        return data
+
+    async def wait_for_order_fill(
+        self,
+        order_id: str,
+        symbol: str,
+        timeout: float = 30.0,
+        check_interval: float = 1.0,
+    ) -> bool:
+        """Wait for an order to be filled."""
+        import time
+
+        start_time = time.time()
+
+        while time.time() - start_time < timeout:
+            try:
+                order = await self.get_order_detail(order_id, symbol)
+                status = order.get("state", "")
+
+                if status in ("filled", "partially_filled"):
+                    return True
+                elif status in ("cancelled", "canceled"):
+                    return False
+
+                await asyncio.sleep(check_interval)
+
+            except Exception as e:
+                logger.error(f"Error checking order status: {e}")
+                await asyncio.sleep(check_interval)
+
+        # Timeout reached
+        return False
+
+    def get_metrics(self) -> Dict[str, Any]:
+        """Get order manager metrics."""
+        return {"type": "order_manager", "metrics": self.client.get_metrics()}

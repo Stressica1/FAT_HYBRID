@@ -1,0 +1,745 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "patterns": [
+      "^cd\\s+",
+      "^ls\\s*",
+      "^pwd\\s*$",
+      "^echo\\s+",
+      "^cat\\s+",
+      "^head\\s+",
+      "^tail\\s+",
+      "^grep\\s+",
+      "^find\\s+",
+      "^which\\s+",
+      "^type\\s+",
+      "^python\\s+.*\\.py$",
+      "^\\.\\/.+\\.py$",
+      "^npm\\s+run\\s+",
+      "^npm\\s+list\\s+",
+      "^node\\s+",
+      "^yarn\\s+",
+      "^git\\s+(status|log|diff|branch|tag|remote)\\s*",
+      "^git\\s+show\\s+",
+      "^npx\\s+",
+      "^pnpm\\s+",
+      "^pip\\s+(list|show|search|install)\\s+",
+      "^pip3\\s+(list|show|search|install)\\s+",
+      "^docker\\s+(ps|images|logs|build|run)\\s+",
+      "^docker\\s+pull\\s+",
+      "^curl\\s+-I\\s+",
+      "^curl\\s+-s\\s+",
+      "^npm\\s+info\\s+",
+      "^npm\\s+view\\s+",
+      "^pytest\\s+",
+      "^coverage\\s+",
+      "^black\\s+",
+      "^flake8\\s+",
+      "^mypy\\s+"
+    ]
+  },
+  "python.defaultInterpreterPath": "python",
+  "python.terminal.activateEnvironment": true,
+  "python.linting.enabled": true,
+  "python.linting.pylintEnabled": false,
+  "python.linting.flake8Enabled": true,
+  "python.linting.mypyEnabled": true,
+  "python.linting.banditEnabled": true,
+  "python.formatting.provider": "black",
+  "python.formatting.blackPath": "black",
+  "python.formatting.blackArgs": ["--line-length=88"],
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.formatOnType": false,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit",
+    "source.fixAll": "explicit"
+  },
+  "files.associations": {
+    "*.py": "python",
+    "*.md": "markdown",
+    "*.json": "json",
+    "*.yaml": "yaml",
+    "*.yml": "yaml",
+    "*.env*": "properties",
+    "*.log": "log",
+    "*.toml": "toml",
+    "*.cfg": "ini",
+    "*.ini": "ini"
+  },
+  "files.exclude": {
+    "**/.env": false,
+    "**/.env.local": false,
+    "**/.env.production": false,
+    "**/*.log": true,
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.coverage": true,
+    "**/htmlcov": true,
+    "**/.tox": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/*.egg-info": true
+  },
+  "search.exclude": {
+    "**/.env*": true,
+    "**/*.log": true,
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/htmlcov": true,
+    "**/build": true,
+    "**/dist": true
+  },
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/__pycache__/**": true,
+    "**/*.log": true,
+    "**/.env*": true,
+    "**/.pytest_cache/**": true,
+    "**/.mypy_cache/**": true
+  },
+  "git.autofetch": true,
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.postCommitCommand": "none",
+  "git.showInlineOpenFileAction": false,
+  "git.suggestSmartCommit": false,
+  "terminal.integrated.shell.windows": "C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe",
+  "terminal.integrated.cwd": "${workspaceFolder}",
+  "terminal.integrated.enableMultiLinePasteWarning": "never",
+  "terminal.integrated.scrollback": 10000,
+  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.fontFamily": "Cascadia Code, Fira Code, Consolas, 'Courier New', monospace",
+  "workbench.colorTheme": "Best Themes - Neon City",
+  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.showTabs": "multiple",
+  "workbench.editor.tabCloseButton": "right",
+  "workbench.tree.indent": 12,
+  "workbench.list.horizontalScrolling": true,
+  "editor.minimap.enabled": false,
+  "editor.fontSize": 14,
+  "editor.fontFamily": "Cascadia Code, Fira Code, Consolas, 'Courier New', monospace",
+  "editor.fontLigatures": true,
+  "editor.lineHeight": 1.6,
+  "editor.lineNumbers": "on",
+  "editor.renderWhitespace": "selection",
+  "editor.renderControlCharacters": false,
+  "editor.rulers": [88, 120],
+  "editor.guides.indentation": true,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.inlineSuggest.enabled": true,
+  "editor.suggest.showStatusBar": true,
+  "editor.suggestSelection": "first",
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+  "editor.wordBasedSuggestions": "matchingDocuments",
+  "editor.semanticHighlighting.enabled": true,
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "keyword.control.import.python",
+        "settings": {
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "storage.type.function.python",
+        "settings": {
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "variable.language.self.python",
+        "settings": {
+          "fontStyle": "italic"
+        }
+      }
+    ]
+  },
+  "editor.unicodeHighlight.nonBasicASCII": false,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "explorer.compactFolders": false,
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "*.py": "${capture}.pyi, ${capture}.pyc, ${capture}.pyo, ${capture}.pyd, __pycache__/",
+    "requirements.txt": "requirements*.txt, requirements-dev.txt, requirements-docs.txt",
+    "setup.py": "setup.cfg, pyproject.toml",
+    "pytest.ini": "tox.ini, .coveragerc",
+    ".env": ".env.*, .envrc"
+  },
+  "extensions.ignoreRecommendations": false,
+  "extensions.autoCheckUpdates": false,
+  "extensions.autoUpdate": false,
+  "extensions.recommendations": [
+    "ms-python.python",
+    "ms-python.black-formatter",
+    "ms-python.flake8",
+    "ms-python.mypy-type-checker",
+    "ms-python.debugpy",
+    "batisteo.vscode-django",
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    "ms-vscode.powershell",
+    "github.copilot",
+    "github.copilot-chat",
+    "ms-vscode.test-adapter-converter",
+    "hbenl.vscode-test-explorer",
+    "littlefoxteam.vscode-python-test-adapter",
+    "ms-python.vscode-pylance",
+    "kevinrose.vsc-python-indent",
+    "njpwerner.autodocstring",
+    "ms-vscode.vscode-typescript-next",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "formulahendry.auto-rename-tag",
+    "ms-vscode.hexeditor",
+    "gruntfuggly.todo-tree",
+    "oderwat.indent-rainbow",
+    "alefragnani.bookmarks",
+    "ms-vscode.wordcount",
+    "shardulm94.trailing-spaces",
+    "ms-vscode.live-server",
+    "ritwickdey.liveserver",
+    "ms-vscode-remote.remote-containers",
+    "ms-vscode-remote.remote-ssh",
+    "ms-vscode-remote.remote-wsl",
+    "github.vscode-pull-request-github",
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    "donjayamanne.githistory",
+    "codezombiech.gitignore",
+    "github.vscode-github-actions",
+    "redhat.vscode-yaml",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "ms-vscode.docker",
+    "formulahendry.docker-explorer",
+    "ms-vscode.vscode-docker",
+    "ms-vscode-remote.remote-containers",
+    "ms-vscode.vscode-docker",
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    "ms-vscode.powershell",
+    "github.copilot",
+    "github.copilot-chat"
+  ],
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
+  "python.testing.unittestEnabled": false,
+  "python.testing.nosetestsEnabled": false,
+  "python.testing.autoTestDiscoverOnSaveEnabled": true,
+  "python.testing.promptToConfigure": false,
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.autoSearchPaths": true,
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/src"
+  ],
+  "python.analysis.include": [
+    "${workspaceFolder}/**"
+  ],
+  "python.analysis.exclude": [
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.mypy_cache/**",
+    "**/node_modules/**"
+  ],
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportUnusedImport": "warning",
+    "reportUnusedVariable": "warning",
+    "reportGeneralTypeIssues": "error",
+    "reportOptionalMemberAccess": "warning",
+    "reportOptionalSubscript": "warning",
+    "reportOptionalCall": "warning"
+  },
+  "jupyter.askForKernelRestart": false,
+  "jupyter.askForSelectKernel": false,
+  "jupyter.interactiveWindowMode": "perFile",
+  "notebook.formatOnSave.enabled": true,
+  "notebook.codeActionsOnSave": {
+    "source.organizeImports": true
+  },
+  "mcp.enabled": true,
+  "mcp.server": {
+    "FAT DOG-mcp-bridge": {
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/windsurf_FAT DOG_bridge.py"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "FAT DOG_WORKSPACE": "${workspaceFolder}",
+        "WINDSURF_BRIDGE": "true",
+        "MCP_DEBUG": "true",
+        "MCP_AUTO_START": "true"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    "github-mcp-server": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PAT}",
+        "GITHUB_TOOLSETS": "all"
+      }
+    }
+  },
+  "mcp.tools": {
+    "FAT DOG-trading": {
+      "enabled": true,
+      "autoStart": true,
+      "server": "FAT DOG-mcp-bridge"
+    },
+    "github": {
+      "enabled": true,
+      "autoStart": true,
+      "server": "github-mcp-bridge"
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Start Windsurf FAT DOG Bridge",
+        "type": "shell",
+        "command": "python",
+        "args": [
+          "${workspaceFolder}/windsurf_FAT DOG_bridge.py"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "isBackground": true,
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "env": {
+            "PYTHONPATH": "${workspaceFolder}/src",
+            "WINDSURF_BRIDGE": "true"
+          }
+        }
+      },
+      {
+        "label": "Start MCP Server",
+        "type": "shell",
+        "command": "python",
+        "args": [
+          "${workspaceFolder}/start_mcp_server.py"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "isBackground": true,
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "env": {
+            "PYTHONPATH": "${workspaceFolder}/src"
+          }
+        }
+      },
+      {
+        "label": "Start Scott Account",
+        "type": "shell",
+        "command": "python",
+        "args": [
+          "${workspaceFolder}/run_scott_account.py"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "isBackground": true,
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Demo L2/L3 Signals",
+        "type": "shell",
+        "command": "python",
+        "args": [
+          "${workspaceFolder}/demo_l2_l3_signals.py"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Run Tests with Pytest",
+        "type": "shell",
+        "command": "pytest",
+        "args": [
+          "tests/",
+          "-v",
+          "--tb=short",
+          "--cov=src",
+          "--cov-report=html",
+          "--cov-report=term-missing"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": true
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Format Code with Black",
+        "type": "shell",
+        "command": "black",
+        "args": [
+          "src/",
+          "tests/",
+          "--line-length=88"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "silent",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Lint with Flake8",
+        "type": "shell",
+        "command": "flake8",
+        "args": [
+          "src/",
+          "tests/",
+          "--max-line-length=88",
+          "--extend-ignore=E203,W503"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "silent",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Type Check with MyPy",
+        "type": "shell",
+        "command": "mypy",
+        "args": [
+          "src/",
+          "--ignore-missing-imports",
+          "--no-strict-optional",
+          "--warn-redundant-casts",
+          "--warn-unused-ignores"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "silent",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      },
+      {
+        "label": "Security Check with Bandit",
+        "type": "shell",
+        "command": "bandit",
+        "args": [
+          "-r",
+          "src/",
+          "-f",
+          "json",
+          "-o",
+          "bandit-report.json"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared",
+          "showReuseMessage": false,
+          "clear": false
+        },
+        "options": {
+          "cwd": "${workspaceFolder}"
+        }
+      }
+    ]
+  },
+  "keybindings": [
+    {
+      "key": "ctrl+shift+b",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Start Windsurf FAT DOG Bridge",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+m",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Start MCP Server",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+s",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Start Scott Account",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+t",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Run Tests with Pytest",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+f",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Format Code with Black",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+l",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Lint with Flake8",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+shift+;",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Type Check with MyPy",
+      "when": "workspaceFolderExists"
+    },
+    {
+      "key": "ctrl+alt+;",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Security Check with Bandit",
+      "when": "workspaceFolderExists"
+    }
+  ],
+  "workbench.editorAssociations": {
+    "*.rule": "default",
+    "*.mdc": "default"
+  },
+  "terminal.explorerKind": "both",
+  "terminal.integrated.accessibleViewFocusOnCommandExecution": true,
+  "gitlens.ai.model": "gitkraken",
+  "gitlens.ai.gitkraken.model": "gemini:gemini-2.0-flash",
+  "aws.cloudformation.telemetry.enabled": false,
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[yml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.wordWrap": "on"
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "aiRulesSyncer.cacheDirPath": "C:\\Users\\Letme\\AppData\\Local\\ai-coding-rules",
+  "aiRulesSyncer.branch": "main",
+  "aiRulesSyncer.syncIntervalMinutes": 3,
+  "terminal.integrated.env.windows": {
+    "PSModulePath": "",
+    "POWERSHELL_UPDATECHECK": "Off",
+    "PYTHONPATH": "${workspaceFolder}/src",
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "terminal.integrated.shellArgs.windows": [
+    "-NoLogo",
+    "-NoExit",
+    "-Command",
+    "try { $Host.UI.RawUI.CursorPosition = $Host.UI.RawUI.CursorPosition } catch {}"
+  ],
+  "terminal.integrated.inheritEnv": true,
+  "terminal.integrated.automationProfile.windows": {
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass"
+    ],
+    "path": "C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe"
+  },
+  "window.menuBarVisibility": "compact",
+  "window.titleBarStyle": "custom",
+  "window.zoomLevel": 0,
+  "workbench.startupEditor": "none",
+  "workbench.settings.openDefaultSettings": false,
+  "workbench.panel.defaultLocation": "bottom",
+  "workbench.statusBar.visible": true,
+  "breadcrumbs.enabled": true,
+  "outline.showProperties": false,
+  "outline.showVariables": true,
+  "outline.showMethods": true,
+  "outline.showFunctions": true,
+  "outline.showClasses": true,
+  "outline.showStructs": true,
+  "outline.showInterfaces": true,
+  "outline.showModules": true,
+  "outline.showNamespaces": true,
+  "outline.showPackages": true,
+  "outline.showEnums": true,
+  "todo-tree.general.tags": [
+    "BUG",
+    "HACK",
+    "FIXME",
+    "TODO",
+    "XXX",
+    "[ ]",
+    "[x]",
+    "NOTE",
+    "REVIEW",
+    "HACK",
+    "WARN",
+    "WARNING",
+    "CHANGED"
+  ],
+  "todo-tree.highlights.customHighlight": {
+    "TODO": {
+      "icon": "check",
+      "foreground": "#ffffff",
+      "background": "#0078d4",
+      "iconColour": "#ffffff"
+    },
+    "FIXME": {
+      "icon": "flame",
+      "foreground": "#ffffff",
+      "background": "#d73a49",
+      "iconColour": "#ffffff"
+    },
+    "BUG": {
+      "icon": "bug",
+      "foreground": "#ffffff",
+      "background": "#f44336",
+      "iconColour": "#ffffff"
+    },
+    "HACK": {
+      "icon": "zap",
+      "foreground": "#ffffff",
+      "background": "#ff9800",
+      "iconColour": "#ffffff"
+    },
+    "NOTE": {
+      "icon": "note",
+      "foreground": "#ffffff",
+      "background": "#4caf50",
+      "iconColour": "#ffffff"
+    },
+    "REVIEW": {
+      "icon": "eye",
+      "foreground": "#ffffff",
+      "background": "#9c27b0",
+      "iconColour": "#ffffff"
+    },
+    "WARN": {
+      "icon": "warning",
+      "foreground": "#ffffff",
+      "background": "#ff5722",
+      "iconColour": "#ffffff"
+    },
+    "CHANGED": {
+      "icon": "sync",
+      "foreground": "#ffffff",
+      "background": "#607d8b",
+      "iconColour": "#ffffff"
+    }
+  },
+  "python.terminal.activateEnvInCurrentTerminal": true,
+  "python.condaPath": "conda",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "telemetry.telemetryLevel": "off",
+  "update.mode": "manual",
+  "workbench.enableExperiments": false,
+  "workbench.settings.enableNaturalLanguageSearch": false,
+  "search.smartCase": true,
+  "search.useGlobalIgnoreFiles": true,
+  "search.useParentIgnoreFiles": true,
+  "debug.allowBreakpointsEverywhere": true,
+  "debug.console.fontSize": 14,
+  "debug.console.fontFamily": "Cascadia Code, Fira Code, Consolas, 'Courier New', monospace",
+  "debug.internalConsoleOptions": "neverOpen",
+  "debug.terminal.clearBeforeReusing": true,
+  "launch": {
+    "configurations": [],
+    "compounds": []
+  },
+  "workbench.editor.tabActionLocation": "right"
+}

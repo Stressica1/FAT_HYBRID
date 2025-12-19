@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""
+Balance Management Module v2
+============================
+Handles all balance and account-related operations for Bitget trading.
+Uses composition with shared base client.
+"""
+
+print("DEBUG: balance_manager.py - File start")
+import sys
+
+sys.stdout.flush()
+
+import asyncio
+import logging
+from typing import Dict, Any, List, Optional, Union
+from decimal import Decimal
+from datetime import datetime
+
+logger = logging.getLogger(__name__)
+
+
+class BalanceManager:
+    """Manages account balance and margin information."""
+
+    def __init__(self, base_client):
+        """Initialize with shared base client."""
+        self.client = base_client
+        self.API_VERSION = "v2"
+
+    async def get_account_balance(
+        self, product_type: str = "USDT-FUTURES", margin_coin: str = "USDT"
+    ) -> Dict[str, Decimal]:
+        """Get account balance for a specific product type."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/accounts"
+
+        params = {"productType": product_type, "marginCoin": margin_coin}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        accounts = response.get("data", [])
+
+        # Return balance as Decimal dictionary
+        balance_dict = {}
+        for account in accounts:
+            coin = account.get("marginCoin", "USDT")
+            available = Decimal(str(account.get("available", 0)))
+            locked = Decimal(str(account.get("locked", 0)))
+            total = available + locked
+            balance_dict[coin] = total
+
+        return balance_dict
+
+    async def get_balance_detail(
+        self, product_type: str = "USDT-FUTURES", margin_coin: str = "USDT"
+    ) -> Dict[str, Any]:
+        """Get detailed balance information."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/balance"
+
+        params = {"productType": product_type, "marginCoin": margin_coin}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_margin_info(
+        self, symbol: str, margin_coin: str = "USDT"
+    ) -> Dict[str, Any]:
+        """Get margin information for a symbol."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/marginInfo"
+
+        params = {"symbol": symbol, "marginCoin": margin_coin}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_positions_and_balance(
+        self, product_type: str = "USDT-FUTURES", margin_coin: str = "USDT"
+    ) -> Dict[str, Any]:
+        """Get both positions and balance in one call."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/positionsAndBalance"
+
+        params = {"productType": product_type, "marginCoin": margin_coin}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_account_config(
+        self, product_type: str = "USDT-FUTURES"
+    ) -> Dict[str, Any]:
+        """Get account configuration."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/config"
+
+        params = {"productType": product_type}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_transaction_history(
+        self,
+        product_type: str = "USDT-FUTURES",
+        margin_coin: str = "USDT",
+        start_time: Optional[int] = None,
+        end_time: Optional[int] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Get account transaction history."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/bills"
+
+        params = {
+            "productType": product_type,
+            "marginCoin": margin_coin,
+            "limit": limit,
+        }
+
+        if start_time:
+            params["startTime"] = start_time
+        if end_time:
+            params["endTime"] = end_time
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", [])
+
+    async def get_max_withdraw_amount(self, coin: str = "USDT") -> Dict[str, Any]:
+        """Get maximum withdrawable amount for a coin."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/getMaxWithdrawAmount"
+
+        params = {"coin": coin}
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", {})
+
+    async def get_transfer_history(
+        self,
+        coin: str = "USDT",
+        from_type: str = "1",  # 1:spot 2:futures 3:margin
+        to_type: str = "2",
+        start_time: Optional[int] = None,
+        end_time: Optional[int] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Get internal transfer history."""
+        endpoint = f"/api/{self.API_VERSION}/mix/account/transferHistory"
+
+        params = {
+            "coin": coin,
+            "fromType": from_type,
+            "toType": to_type,
+            "limit": limit,
+        }
+
+        if start_time:
+            params["startTime"] = start_time
+        if end_time:
+            params["endTime"] = end_time
+
+        response = await self.client._make_request("GET", endpoint, params=params)
+        return response.get("data", [])
+
+    def get_metrics(self) -> Dict[str, Any]:
+        """Get balance manager metrics."""
+        return {"type": "balance_manager", "metrics": self.client.get_metrics()}

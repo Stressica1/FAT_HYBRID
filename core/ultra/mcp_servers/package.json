@@ -1,0 +1,25 @@
+{
+  "name": "fatdog-sequential-thinking-mcp",
+  "version": "1.0.0",
+  "description": "FATDOG Sequential Thinking MCP Server for risk assessment in high-leverage trading",
+  "main": "fatdog_sequential_thinking.py",
+  "scripts": {
+    "start": "python fatdog_sequential_thinking.py"
+  },
+  "keywords": [
+    "mcp",
+    "trading",
+    "risk-assessment",
+    "sequential-thinking",
+    "fatdog",
+    "leverage-trading"
+  ],
+  "author": "FATDOG Institutional Trading System",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "mcp": "^1.0.0"
+  },
+  "engines": {
+    "python": ">=3.8"
+  }
+}

@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""
+Base API Client for Bitget
+===========================
+Provides common functionality for all Bitget API operations.
+"""
+
+import asyncio
+import hmac
+import base64
+import hashlib
+import time
+import json
+import logging
+from typing import Dict, Any, Optional, Union
+from decimal import Decimal
+import aiohttp
+from datetime import datetime
+from urllib.parse import urlencode
+
+# Import rich error reporting
+try:
+    from rich_error_layout import error_reporter
+except ImportError:
+    error_reporter = None
+
+logger = logging.getLogger(__name__)
+
+
+# Inline safe async decorator (bypassing import issues)
+import functools
+
+
+def safe_async_trade(default_return=None):
+    """Decorator for trading functions with error handling"""
+
+    def decorator(func):
+        @functools.wraps(func)
+        async def wrapper(*args, **kwargs):
+            try:
+                return await func(*args, **kwargs)
+            except Exception as e:
+                logger.error(f"❌ {func.__name__} failed: {str(e)}")
+                return default_return
+
+        return wrapper
+
+    return decorator
+
+
+def safe_async_market_data(default_return=None):
+    """Decorator for market data functions with timeout"""
+
+    def decorator(func):
+        @functools.wraps(func)
+        async def wrapper(*args, **kwargs):
+            try:
+                return await func(*args, **kwargs)
+            except Exception as e:
+                logger.warning(f"⚠️ {func.__name__} failed: {str(e)}")
+                return default_return
+
+        return wrapper
+
+    return decorator
+
+
+class BitgetBaseClient:
+    """Base client with authentication and common API functionality."""
+
+    BASE_URL = "https://api.bitget.com"
+    API_VERSION = "v2"
+
+    def __init__(
+        self,
+        api_key: str,
+        secret_key: str,
+        passphrase: str,
+        timeout: int = 30,
+        max_retries: int = 3,
+        retry_delay: float = 1.0,
+    ):
+        self.api_key = api_key
+        self.secret_key = secret_key
+        self.passphrase = passphrase
+        self.timeout = timeout
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self.session = None
+
+        # Rate limiting
+        self._rate_limit_lock = asyncio.Lock()
+        self._last_request_time = 0
+        self._min_request_interval = 0.1  # 100ms between requests
+
+        # Metrics
+        self._metrics = {
+            "total_requests": 0,
+            "successes": 0,
+            "failures": 0,
+            "rate_limited": 0,
+        }
+
+    async def __aenter__(self):
+        """Async context manager entry."""
+        self.session = aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=self.timeout)
+        )
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit."""
+        if self.session:
+            await self.session.close()
+
+    def _get_timestamp(self) -> str:
+        """Get current timestamp in milliseconds."""
+        return str(int(time.time() * 1000))
+
+    def _generate_signature(
+        self, timestamp: str, method: str, endpoint: str, body: str = ""
+    ) -> str:
+        """Generate working HMAC signature for Bitget API"""
+        import hmac
+        import base64
+        import hashlib
+
+        message = timestamp + method.upper() + endpoint + body
+
+        mac = hmac.new(
+            bytes(self.secret_key, encoding="utf-8"),
+            bytes(message, encoding="utf-8"),
+            digestmod=hashlib.sha256,
+        )
+
+        return base64.b64encode(mac.digest()).decode("utf-8")
+
+    async def _make_request(
+        self,
+        method: str,
+        endpoint: str,
+        params: Optional[Dict] = None,
+        json_data: Optional[Dict] = None,
+        headers: Optional[Dict] = None,
+        cache_type: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Make authenticated API request with retry logic."""
+        # Auto-reconnect if session is closed
+        if self.session is None or self.session.closed:
+            logger.warning("Session closed - auto-reconnecting...")
+            self.session = aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=self.timeout)
+            )
+
+        # Rate limiting
+        async with self._rate_limit_lock:
+            current_time = time.time()
+            time_since_last = current_time - self._last_request_time
+            if time_since_last < self._min_request_interval:
+                await asyncio.sleep(self._min_request_interval - time_since_last)
+            self._last_request_time = time.time()
+
+        # Prepare request
+        url = f"{self.BASE_URL}{endpoint}"
+        query_string = f"?{urlencode(params)}" if params else ""
+
+        # Use endpoint with query params for signature (matching working client)
+        signature_endpoint = endpoint + query_string
+        body = json.dumps(json_data) if json_data else ""
+
+        # Generate timestamp
+        timestamp = self._get_timestamp()
+
+        # Generate signature using working format
+        signature = self._generate_signature(
+            timestamp, method, signature_endpoint, body
+        )
+
+        # Prepare headers
+        request_headers = {
+            "ACCESS-KEY": self.api_key,
+            "ACCESS-SIGN": signature,
+            "ACCESS-TIMESTAMP": timestamp,
+            "ACCESS-PASSPHRASE": self.passphrase,
+            "Content-Type": "application/json",
+        }
+
+        if headers:
+            request_headers.update(headers)
+
+        # Make request with retry
+        last_error = None
+        for attempt in range(self.max_retries):
+            try:
+                self._metrics["total_requests"] += 1
+
+                async with self.session.request(
+                    method, url, params=params, json=json_data, headers=request_headers
+                ) as response:
+                    data = await response.json()
+
+                    if response.status == 200 and data.get("code") == "00000":
+                        self._metrics["successes"] += 1
+                        return data
+                    else:
+                        error_msg = data.get("msg", "Unknown error")
+
+                        # Report detailed error with rich layout
+                        if error_reporter:
+                            error_reporter.report_api_error(
+                                endpoint=endpoint,
+                                method=method,
+                                status_code=response.status,
+                                response_text=str(data),
+                                request_headers=request_headers,
+                                timestamp=timestamp,
+                            )
+
+                        if response.status == 429 or "rate limit" in error_msg.lower():
+                            self._metrics["rate_limited"] += 1
+                            if attempt < self.max_retries - 1:
+                                await asyncio.sleep(self.retry_delay * (2**attempt))
+                                continue
+                        raise Exception(f"API Error: {error_msg}")
+
+            except Exception as e:
+                last_error = e
+                self._metrics["failures"] += 1
+                if attempt < self.max_retries - 1:
+                    await asyncio.sleep(self.retry_delay * (2**attempt))
+                    continue
+                break
+
+        raise Exception(
+            f"Request failed after {self.max_retries} attempts: {last_error}"
+        )
+
+    def get_metrics(self) -> Dict[str, Any]:
+        """Get API client metrics."""
+        total = self._metrics["total_requests"]
+        return {
+            **self._metrics,
+            "success_rate_pct": (
+                (self._metrics["successes"] / total * 100) if total > 0 else 0
+            ),
+        }
